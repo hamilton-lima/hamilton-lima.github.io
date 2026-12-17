@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoW Forever — Quest Field Guide</title>
+<style>
+  :root {
+    --ink: #111111; --grey: #5f5f5f; --soft: #8a8a8a; --hair: #d8d8d8; --red: #e3000f; --paper: #ffffff;
+    --font: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 var(--font); }
+  a { color: var(--ink); }
+  a:hover { color: var(--red); }
+  button { font: inherit; color: inherit; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 40px 64px;
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 44px; }
+  .full { grid-column: 1 / -1; }
+
+  /* masthead */
+  .home { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 8px; border: 2px solid var(--ink);
+    color: var(--ink); text-decoration: none; font-weight: 700; font-size: 14px; justify-self: start; margin-bottom: -26px; }
+  .home img { width: 28px; height: 28px; display: block; object-fit: cover; }
+  .home:hover { border-color: var(--red); }
+  .meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--grey);
+    border-bottom: 1px solid var(--ink); padding-bottom: 10px; }
+  .meta b { color: var(--ink); }
+  .headline { grid-column: span 8; }
+  .headline h1 { margin: 0; font-size: clamp(44px, 6.4vw, 80px); line-height: .95; font-weight: 800; letter-spacing: -.03em; }
+  .figures { grid-column: span 4; display: flex; flex-direction: column; gap: 18px; justify-content: flex-end; }
+  .fig b { display: block; font-size: 46px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .fig span { font-size: 14px; color: var(--grey); }
+  .fig.red b { color: var(--red); }
+
+  /* section labels */
+  .label { font-size: 13px; font-weight: 700; color: var(--red); letter-spacing: .02em; margin-bottom: 14px; }
+  section, aside { min-width: 0; }
+
+  /* 01 level dial */
+  .levelrow { display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; }
+  .dial { flex: 1 1 560px; user-select: none; }
+  .dial-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 14px; color: var(--grey); }
+  .dial-head b { color: var(--ink); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .dial-track { position: relative; height: 56px; cursor: pointer; touch-action: none; outline: none; }
+  .dial-track:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+  .dial-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 3px; pointer-events: none; }
+  .dial-bars u { flex: 1; background: #d4d4d4; text-decoration: none; }
+  .dial-bars u.on { background: var(--red); }
+  .dial-band { position: absolute; top: -4px; bottom: -4px; border: 1.5px solid var(--red); background: rgba(227, 0, 15, .05);
+    pointer-events: none; transition: left .08s, width .08s; }
+  .dial.all .dial-band { display: none; }
+  .dial-ticks { position: relative; height: 20px; font-size: 11px; color: var(--grey); margin-top: 6px; }
+  .dial-ticks span { position: absolute; transform: translateX(-50%); }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { min-height: 44px; padding: 0 18px; border: 2px solid var(--ink); background: var(--paper); font-weight: 700; font-size: 14px; cursor: pointer; }
+  .btn:hover { border-color: var(--red); }
+  .btn.on { background: var(--ink); color: var(--paper); }
+  .btn.on:hover { border-color: var(--ink); background: var(--red); }
+
+  /* 02 map + 03 zone */
+  .mapsec { grid-column: span 9; }
+  .zonesec { grid-column: span 3; }
+  .maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .map h2 { margin: 0 0 6px; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; border-top: 1px solid var(--ink); padding-top: 6px; }
+  .map h2 small { font-size: 13px; font-weight: 400; color: var(--grey); }
+  .map canvas { display: block; width: 100%; height: auto; cursor: pointer; }
+  .note { margin: 12px 0 0; font-size: 13px; color: var(--grey); line-height: 1.5; }
+  .tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--paper); padding: 5px 9px; font-size: 12px;
+    display: none; z-index: 10; white-space: nowrap; }
+  .zone h3 { margin: 0 0 14px; font-size: 32px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+  .zone dl { margin: 0 0 16px; display: grid; grid-template-columns: auto 1fr; column-gap: 16px; row-gap: 10px; font-size: 14px; }
+  .zone dt { color: var(--grey); }
+  .zone dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .zone p { margin: 0 0 16px; font-size: 13px; color: var(--grey); line-height: 1.5; }
+  .toplist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .toplist li { border-bottom: 1px solid var(--hair); }
+  .toplist button { width: 100%; min-height: 40px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: none; border: 0; padding: 0; cursor: pointer; font-size: 14px; text-align: left; }
+  .toplist button:hover { color: var(--red); }
+  .toplist b { font-variant-numeric: tabular-nums; }
+  .other { margin-top: 24px; }
+  .other h3 { margin: 0 0 10px; font-size: 13px; font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { min-height: 32px; padding: 0 10px; border: 1px solid var(--ink); background: var(--paper); font-size: 13px; cursor: pointer; }
+  .chip b { margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .chip small { color: var(--grey); margin-left: 6px; }
+  .chip:hover { border-color: var(--red); color: var(--red); }
+  .chip.on { background: var(--red); border-color: var(--red); color: var(--paper); }
+  .chip.on small { color: var(--paper); }
+  .chip.zero { color: var(--soft); border-color: var(--hair); }
+
+  /* 04 quests */
+  .tbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tbar .count { font-size: 14px; color: var(--grey); }
+  .pill { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--ink); padding: 0 0 0 10px; font-size: 13px; font-weight: 700; }
+  .pill button { min-width: 32px; min-height: 30px; border: 0; background: none; cursor: pointer; font-size: 14px; }
+  .pill button:hover { color: var(--red); }
+  .search { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--grey); }
+  .search input { min-height: 40px; width: 260px; border: 0; border-bottom: 2px solid var(--ink); padding: 0 4px; font: 15px var(--font); color: var(--ink); background: none; }
+  .search input:focus { outline: none; border-bottom-color: var(--red); }
+  .tablebox { overflow: auto; max-height: 75vh; }
+  /* fixed layout: column widths come from the header, so 4k rows don't each get measured */
+  table { width: 100%; min-width: 820px; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 15px; }
+  th.c-id { width: 64px; } th.c-level { width: 64px; } th.c-req { width: 84px; } th.c-fac { width: 104px; }
+  th.c-zone { width: 190px; } th.c-starter { width: 96px; }
+  th { position: sticky; top: 0; background: var(--paper); text-align: left; padding: 10px 8px; font-weight: 500; font-size: 12px;
+    color: var(--grey); border-bottom: 2px solid var(--ink); cursor: pointer; user-select: none; white-space: nowrap; }
+  th:hover, th.sorted { color: var(--ink); }
+  th.sorted { font-weight: 700; }
+  td { padding: 11px 8px; border-bottom: 1px solid var(--hair); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.name { white-space: normal; }
+  td.name a { text-decoration: none; font-weight: 500; }
+  td.name a:hover { text-decoration: underline; }
+  tr:hover td { background: #f6f6f4; }
+  .fac { display: inline-block; width: 8px; height: 8px; margin-right: 7px; vertical-align: 1px; }
+  .fac.A { background: #1f4e9c; } .fac.H { background: var(--red); } .fac.B { background: #bdbdbd; }
+  .tag { font-size: 11px; color: var(--grey); border: 1px solid var(--hair); padding: 0 4px; margin-left: 6px; }
+  .zlink { background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--hair);
+    text-underline-offset: 3px; font-size: 15px; }
+  .zlink:hover { color: var(--red); text-decoration-color: var(--red); }
+  .empty { padding: 20px 8px; color: var(--grey); }
+
+  /* sources */
+  footer { border-top: 1px solid var(--ink); padding-top: 12px; font-size: 13px; color: var(--grey); }
+  footer h2 { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--red); }
+  footer ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }
+  footer b { color: var(--ink); }
+
+  @media (max-width: 980px) {
+    .wrap { padding: 24px 20px 48px; column-gap: 16px; }
+    .headline, .figures, .mapsec, .zonesec { grid-column: 1 / -1; }
+    .figures { flex-direction: row; flex-wrap: wrap; gap: 28px; }
+    footer ul { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    .maps { grid-template-columns: 1fr; }
+    .search { margin-left: 0; width: 100%; } .search input { flex: 1; width: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home full" href="https://hamiltonlima.com/"><img src="https://hamiltonlima.com/hamilton-2026.jpg" alt="" width="28" height="28"><span>Back to hamiltonlima.com</span></a>
+  <div class="meta full"><b>WoW Forever — Quest Field Guide</b><span id="built">Loading quest data…</span></div>
+
+  <div class="headline"><h1>Quests, by place and by level.</h1></div>
+  <div class="figures">
+    <div class="fig"><b id="figTotal">—</b><span>quests in the database</span></div>
+    <div class="fig red"><b id="figShown">—</b><span id="figShownText">&nbsp;</span></div>
+  </div>
+
+  <section class="full" aria-labelledby="l1">
+    <div class="label" id="l1">01 — Level</div>
+    <div class="levelrow">
+      <div class="dial all" id="dial">
+        <div class="dial-head"><span>Pick a level: quests 3 below to 3 above it</span><span id="dialLabel"><b>All levels</b></span></div>
+        <div class="dial-track" id="dialTrack" tabindex="0" role="slider" aria-label="Quest level" aria-valuemin="1">
+          <div class="dial-bars" id="dialBars"></div>
+          <div class="dial-band" id="dialBand"></div>
+        </div>
+        <div class="dial-ticks" id="dialTicks"></div>
+      </div>
+      <div class="btns">
+        <button class="btn on" id="allBtn" type="button">All levels</button>
+        <span class="btns" id="facSeg" role="group" aria-label="Faction">
+          <button class="btn on" type="button" data-f="">Both factions</button>
+          <button class="btn" type="button" data-f="A">Alliance</button>
+          <button class="btn" type="button" data-f="H">Horde</button>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="mapsec" aria-labelledby="l2">
+    <div class="label" id="l2">02 — Map</div>
+    <div class="maps">
+      <div class="map"><h2>Kalimdor <small id="cnt1"></small></h2><canvas id="map1" role="img" aria-label="Map of Kalimdor with quest counts per zone"></canvas></div>
+      <div class="map"><h2>Eastern Kingdoms <small id="cnt0"></small></h2><canvas id="map0" role="img" aria-label="Map of the Eastern Kingdoms with quest counts per zone"></canvas></div>
+    </div>
+    <p class="note">Circle area is the number of quests whose giver stands in the zone. Under each name: creature levels (Lv) and the minimum fishing skill (Fish). Click a zone to list its quests; click it again to clear.</p>
+    <div class="other">
+      <h3>Dungeons, raids, battlegrounds and quests without a map position</h3>
+      <div class="chips" id="otherChips"></div>
+    </div>
+  </section>
+
+  <aside class="zonesec" aria-labelledby="l3">
+    <div class="label" id="l3">03 — Zone</div>
+    <div class="zone" id="zonePanel"></div>
+  </aside>
+
+  <section class="full" aria-labelledby="l4">
+    <div class="label" id="l4">04 — Quests</div>
+    <div class="tbar">
+      <span class="count" id="count"></span>
+      <span id="pills"></span>
+      <label class="search">Search <input id="search" type="search" placeholder="Quest name or ID"></label>
+    </div>
+    <div class="tablebox">
+      <table>
+        <thead><tr id="thead"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="full" id="foot"></footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+// e.g. https://www.wowhead.com/forever/quest=4201/the-love-potion
+const WOWHEAD = (id, name) => `https://www.wowhead.com/forever/quest=${id}/` +
+  name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const DATA_URL = 'quests.json';
+const SPAN = 3;   // the dial picks a centre level and shows quests from centre-3 to centre+3
+const MAXLVL = 60; // dial spans 1–60; the few higher-level quests (holiday, AQ rewards) appear under "All levels"
+const RED = '#e3000f', INK = '#111111', GREY = '#5f5f5f';
+const FONT = getComputedStyle(document.documentElement).getPropertyValue('--font');
+
+const $ = id => document.getElementById(id);
+const state = { level: null, faction: '', zone: null, search: '', sort: 'level', dir: 1 };
+let Q = [], ZONES = {}, maps = {};
+
+fetch(DATA_URL).then(r => r.json()).then(init).catch(e => { $('built').textContent = 'Could not load ' + DATA_URL + ': ' + e; });
+
+function init(d) {
+  ZONES = d.zones;
+  Q = d.quests.map(r => ({ id: r[0], name: r[1], level: r[2], req: r[3], fac: r[4], zone: String(r[5]),
+    wy: r[6], wx: r[7], starter: r[8], rep: !!r[9] }));
+  $('built').textContent = `Data built ${d.generated}`;
+  $('figTotal').textContent = Q.length.toLocaleString();
+  $('foot').innerHTML = `<h2>Sources</h2><ul>
+    <li><b>Quests, NPCs, objects and zones:</b> <a href="${d.source}">Questie/QuestieDB</a>, WoW Forever database (GPL-3.0). The map is traced from its NPC and object spawn positions.</li>
+    <li><b>Zone levels (Lv):</b> 5th–95th percentile of hostile, normal-rank creature levels spawned in each zone, from the same Questie NPC data.</li>
+    <li><b>Fishing skill (Fish):</b> <a href="${d.fishingSource}">Classic Fishing Companion</a> addon, its WoW Forever fishing guide (GPL-3.0): skill needed to fish in a zone, and the skill at which nothing escapes.</li>
+    <li><b>Quest pages:</b> <a href="https://www.wowhead.com/forever">Wowhead, WoW Forever</a>.</li></ul>`;
+  buildDial(); buildMaps(d.maps); buildTableHead();
+  $('allBtn').onclick = () => setLevel(null);
+  $('facSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+    state.faction = b.dataset.f; [...$('facSeg').children].forEach(x => x.classList.toggle('on', x === b)); update(); };
+  let typing;
+  $('search').oninput = e => { clearTimeout(typing); typing = setTimeout(() => { state.search = e.target.value.trim().toLowerCase(); renderTable(); }, 120); };
+  $('zonePanel').onclick = e => { const b = e.target.closest('button[data-z]'); if (b) setZone(b.dataset.z || null); };
+  window.addEventListener('resize', () => drawMaps(filtered(false)));
+  update();
+}
+
+/* ---------- filtering ---------- */
+function filtered(withZone = true) {
+  return Q.filter(q => (state.level == null || Math.abs(q.level - state.level) <= SPAN)
+    && (!state.faction || q.fac === state.faction || q.fac === 'B')
+    && (!withZone || state.zone == null || q.zone === state.zone));
+}
+const range = () => [Math.max(1, state.level - SPAN), Math.min(MAXLVL, state.level + SPAN)];
+function update() {
+  const noZone = filtered(false);
+  drawMaps(noZone); renderChips(noZone); renderDialBars(); renderFigures(noZone); renderZone(noZone); renderTable();
+}
+function renderFigures(list) {
+  const zones = new Set(list.map(q => q.zone)).size;
+  $('figShown').textContent = list.length.toLocaleString();
+  const lv = state.level == null ? 'at all levels' : `between levels ${range()[0]} and ${range()[1]}`;
+  const fac = state.faction ? ` for ${state.faction === 'A' ? 'Alliance' : 'Horde'}` : '';
+  $('figShownText').textContent = `${lv}${fac}, in ${zones} zones`;
+}
+
+/* ---------- 01 level dial ---------- */
+function buildDial() {
+  const bars = $('dialBars');
+  for (let l = 1; l <= MAXLVL; l++) bars.appendChild(document.createElement('u'));
+  $('dialTicks').innerHTML = [1, 10, 20, 30, 40, 50, 60].map(l => `<span style="left:${(l - .5) / MAXLVL * 100}%">${l}</span>`).join('');
+  const track = $('dialTrack');
+  track.setAttribute('aria-valuemax', MAXLVL);
+  const fromX = x => { const r = track.getBoundingClientRect();
+    return Math.min(MAXLVL, Math.max(1, Math.floor((x - r.left) / r.width * MAXLVL) + 1)); };
+  let drag = false;
+  track.addEventListener('pointerdown', e => { drag = true; track.setPointerCapture(e.pointerId); setLevel(fromX(e.clientX)); });
+  track.addEventListener('pointermove', e => { if (drag) { const l = fromX(e.clientX); if (l !== state.level) setLevel(l); } });
+  track.addEventListener('pointerup', () => drag = false);
+  track.addEventListener('keydown', e => {
+    const cur = state.level ?? 1, step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];
+    if (step) { e.preventDefault(); setLevel(Math.min(MAXLVL, Math.max(1, cur + step))); }
+    if (e.key === 'Escape') setLevel(null);
+  });
+}
+function setLevel(l) {
+  state.level = l;
+  $('dial').classList.toggle('all', l == null);
+  $('allBtn').classList.toggle('on', l == null);
+  if (l == null) { $('dialLabel').innerHTML = '<b>All levels</b>'; $('dialTrack').removeAttribute('aria-valuenow'); }
+  else {
+    const [lo, hi] = range();
+    $('dialLabel').innerHTML = `levels <b>${lo}–${hi}</b> (${l} ± ${SPAN})`;
+    $('dialBand').style.left = ((lo - 1) / MAXLVL * 100) + '%'; $('dialBand').style.width = ((hi - lo + 1) / MAXLVL * 100) + '%';
+    $('dialTrack').setAttribute('aria-valuenow', l); $('dialTrack').setAttribute('aria-valuetext', `levels ${lo} to ${hi}`);
+  }
+  update();
+}
+function renderDialBars() {
+  // per-level counts for the current faction/zone, so the dial doubles as a histogram
+  const counts = new Array(MAXLVL + 1).fill(0);
+  Q.forEach(q => { if ((!state.faction || q.fac === state.faction || q.fac === 'B') && (state.zone == null || q.zone === state.zone)
+    && q.level >= 1 && q.level <= MAXLVL) counts[q.level]++; });
+  const max = Math.max(1, ...counts);
+  [...$('dialBars').children].forEach((u, i) => {
+    u.style.height = (counts[i + 1] ? 2 + Math.sqrt(counts[i + 1] / max) * 54 : 0) + 'px';
+    u.classList.toggle('on', state.level != null && Math.abs(state.level - (i + 1)) <= SPAN);
+  });
+}
+
+/* ---------- 02 maps ---------- */
+// Screen-world coords: sx = -worldY, sy = -worldX (north up). build.py rasterises every NPC and
+// object spawn into a grid per continent: 0 = water, i = zone index (t.zones[i-1]).
+const MOUNTAIN = -1;
+function decode(t) {
+  const w = t.w, h = t.h, g = new Int16Array(w * h);
+  let i = 0;
+  for (const run of t.rle.split(',')) { const [v, n] = run.split(':'), cnt = n ? +n : 1; g.fill(+v, i, i + cnt); i += cnt; }
+  // water that does not reach the edge is enclosed: unplayable highlands
+  const seen = new Uint8Array(w * h), stack = [];
+  for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x);
+  for (let y = 0; y < h; y++) stack.push(y * w, y * w + w - 1);
+  while (stack.length) {
+    const c = stack.pop(); if (seen[c] || g[c] !== 0) continue; seen[c] = 1; const x = c % w;
+    if (x > 0) stack.push(c - 1); if (x < w - 1) stack.push(c + 1); if (c >= w) stack.push(c - w); if (c < w * (h - 1)) stack.push(c + w);
+  }
+  for (let c = 0; c < g.length; c++) if (g[c] === 0 && !seen[c]) g[c] = MOUNTAIN;
+  return g;
+}
+function labelAnchors(t, g) {
+  // per zone, the cell farthest from any border (keeps circles inside odd-shaped zones)
+  const w = t.w, n = g.length, dist = new Int32Array(n).fill(-1), q = [];
+  for (let c = 0; c < n; c++) {
+    const x = c % w, v = g[c];
+    if (v <= 0 || x === 0 || x === w - 1 || c < w || c >= n - w || g[c - 1] !== v || g[c + 1] !== v || g[c - w] !== v || g[c + w] !== v) { dist[c] = 0; q.push(c); }
+  }
+  for (let qi = 0; qi < q.length; qi++) {
+    const c = q[qi], x = c % w;
+    for (const nc of [x > 0 ? c - 1 : -1, x < w - 1 ? c + 1 : -1, c - w, c + w])
+      if (nc >= 0 && nc < n && dist[nc] === -1) { dist[nc] = dist[c] + 1; q.push(nc); }
+  }
+  const best = {};
+  for (let c = 0; c < n; c++) { const v = g[c]; if (v > 0 && (!best[v] || dist[c] > best[v][2])) best[v] = [c % w + .5, ((c / w) | 0) + .5, dist[c]]; }
+  const out = {};
+  for (const v in best) out[String(t.zones[v - 1])] = best[v];
+  return out;
+}
+function buildMaps(terrains) {
+  for (const c of ['0', '1']) {
+    const t = terrains[c], grid = decode(t);
+    const canvas = $('map' + c);
+    maps[c] = { canvas, t, grid, zoneAt: t.zones.map(String), anchors: labelAnchors(t, grid), overlays: {},
+      x0: t.x0, y0: t.y0, x1: t.x0 + t.w * t.cell, y1: t.y0 + t.h * t.cell };
+    canvas.addEventListener('mousemove', e => hover(c, e));
+    canvas.addEventListener('mouseleave', () => { $('tip').style.display = 'none'; maps[c].hover = null; drawMaps(filtered(false)); });
+    canvas.addEventListener('click', e => { const z = pick(c, e); if (z) setZone(state.zone === z ? null : z); });
+  }
+}
+function sizeCanvas(m) {
+  const w = m.canvas.clientWidth || 400, h = Math.round(w * (m.y1 - m.y0) / (m.x1 - m.x0));
+  const dpr = window.devicePixelRatio || 1;
+  if (m.canvas.width !== Math.round(w * dpr)) { m.canvas.width = Math.round(w * dpr); m.canvas.height = Math.round(h * dpr); }
+  m.w = w; m.h = h; m.dpr = dpr;
+}
+const LAND = [236, 236, 232], HIGHLAND = [222, 222, 216];
+function baseMap(m) {
+  // drawn once per canvas size: flat grey land on white, white zone borders, a fine grey coastline
+  const W = m.canvas.width, H = m.canvas.height;
+  if (m.base && m.base.width === W && m.base.height === H) return m.base;
+  const { t, grid } = m, small = document.createElement('canvas');
+  small.width = t.w; small.height = t.h;
+  const sctx = small.getContext('2d'), img = sctx.createImageData(t.w, t.h);
+  for (let i = 0; i < grid.length; i++) {
+    const v = grid[i];
+    if (v === 0) continue;  // water stays transparent (white page)
+    const col = v === MOUNTAIN ? HIGHLAND : LAND;
+    img.data.set([col[0], col[1], col[2], 255], i * 4);
+  }
+  sctx.putImageData(img, 0, 0);
+  const base = m.base = document.createElement('canvas');
+  base.width = W; base.height = H;
+  const b = base.getContext('2d');
+  b.imageSmoothingEnabled = true; b.imageSmoothingQuality = 'high';
+  b.drawImage(small, 0, 0, W, H);
+  const sx = W / t.w, sy = H / t.h, zone = new Path2D(), coast = new Path2D();
+  for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++) {
+    const v = grid[y * t.w + x];
+    if (x < t.w - 1) { const r = grid[y * t.w + x + 1]; if (r !== v) {
+      const p = (v === 0 || r === 0) ? coast : (v > 0 && r > 0) ? zone : null;
+      if (p) { p.moveTo((x + 1) * sx, y * sy); p.lineTo((x + 1) * sx, (y + 1) * sy); } } }
+    if (y < t.h - 1) { const d = grid[(y + 1) * t.w + x]; if (d !== v) {
+      const p = (v === 0 || d === 0) ? coast : (v > 0 && d > 0) ? zone : null;
+      if (p) { p.moveTo(x * sx, (y + 1) * sy); p.lineTo((x + 1) * sx, (y + 1) * sy); } } }
+  }
+  b.lineWidth = Math.max(1.5, m.dpr * 1.2); b.strokeStyle = '#ffffff'; b.stroke(zone);
+  b.lineWidth = Math.max(1, m.dpr * .7); b.strokeStyle = '#b9b9b4'; b.stroke(coast);
+  return base;
+}
+function zoneOverlay(m, id) {
+  // grid-resolution mask of one zone, tinted red; scaled up when drawn
+  if (m.overlays[id]) return m.overlays[id];
+  const { t, grid } = m, v = m.zoneAt.indexOf(id) + 1, c = document.createElement('canvas');
+  c.width = t.w; c.height = t.h;
+  const x = c.getContext('2d'), img = x.createImageData(t.w, t.h);
+  for (let i = 0; i < grid.length; i++) if (grid[i] === v) img.data.set([227, 0, 15, 255], i * 4);
+  x.putImageData(img, 0, 0);
+  return m.overlays[id] = c;
+}
+function drawMaps(list) {
+  const counts = {};
+  list.forEach(q => { counts[q.zone] = (counts[q.zone] || 0) + 1; });
+  // one scale for both continents: the busiest zone under the current filters gets the largest circle
+  const ref = Math.max(1, ...Object.values(counts));
+  for (const c of ['0', '1']) {
+    const m = maps[c]; sizeCanvas(m);
+    const ctx = m.canvas.getContext('2d'), W = m.canvas.width, H = m.canvas.height, s = m.dpr;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(baseMap(m), 0, 0);
+    $('cnt' + c).textContent = `${list.filter(q => ZONES[q.zone] && String(ZONES[q.zone].c) === c).length.toLocaleString()} quests`;
+
+    ctx.imageSmoothingEnabled = false;
+    for (const [id, a] of [[m.hover, .07], [state.zone, .14]]) {
+      if (id == null || !m.zoneAt.includes(id)) continue;
+      ctx.globalAlpha = a; ctx.drawImage(zoneOverlay(m, id), 0, 0, W, H); ctx.globalAlpha = 1;
+    }
+    ctx.imageSmoothingEnabled = true;
+    ctx.setTransform(s, 0, 0, s, 0, 0);
+
+    // proportional circles: area ∝ quest count
+    const rMax = Math.max(14, m.w / 11);
+    const ids = Object.keys(m.anchors).sort((a, b) => (counts[b] || 0) - (counts[a] || 0));
+    const circ = {};
+    for (const id of ids) {
+      const n = counts[id] || 0, [ax, ay] = m.anchors[id];
+      circ[id] = { x: ax / m.t.w * m.w, y: ay / m.t.h * m.h, r: n ? Math.max(3, rMax * Math.sqrt(n / ref)) : 0, n };
+    }
+    for (const id of [...ids].reverse()) {  // small circles last, so they stay on top
+      const k = circ[id]; if (!k.n) continue;
+      const sel = id === state.zone;
+      ctx.beginPath(); ctx.arc(k.x, k.y, k.r, 0, Math.PI * 2);
+      ctx.fillStyle = sel ? RED : 'rgba(227,0,15,.16)'; ctx.fill();
+      ctx.lineWidth = sel ? 2 : 1.25; ctx.strokeStyle = RED; ctx.stroke();
+      if (k.r >= 11) {
+        ctx.font = `700 ${Math.min(15, Math.max(10, k.r * .55))}px ${FONT}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = sel ? '#ffffff' : INK; ctx.fillText(k.n, k.x, k.y + .5);
+      }
+    }
+
+    // labels under each circle: name (+ count when the circle is too small) / "Lv 10–24 · Fish 1"
+    const fs = Math.max(10, Math.min(12, m.w / 34)), fs2 = fs - 1.5, lh = fs + fs2 + 4;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const placed = Object.values(circ).filter(k => k.n).map(k => [k.x, k.r, k.y, k.r]);  // circles are obstacles too
+    for (const id of ids) {
+      const z = ZONES[id] || { name: id }, k = circ[id], sel = id === state.zone;
+      const line1 = z.name + (k.n && k.r < 11 ? ` ${k.n}` : k.n ? '' : ' 0');
+      let line2 = zoneInfo(z);
+      const width = (l1, l2) => { ctx.font = `${sel ? 800 : 700} ${fs}px ${FONT}`; let w = ctx.measureText(l1).width;
+        if (l2) { ctx.font = `400 ${fs2}px ${FONT}`; w = Math.max(w, ctx.measureText(l2).width); } return w / 2 + 2; };
+      // try below the circle, then further out; if crowded drop the info line; if still crowded skip
+      // the label (the circle keeps its count and the tooltip has everything). The selected zone always shows.
+      const spot = (half, h) => {
+        const base = k.y + k.r + 3 + h / 2, side = k.r + 4 + half;
+        for (const [xx, yy] of [[k.x, base], [k.x, base + h], [k.x, k.y - k.r - 3 - h / 2],
+                                [k.x + side, k.y], [k.x - side, k.y], [k.x, base + 2 * h]])
+          if (xx - half > 0 && xx + half < m.w &&
+              !placed.some(b => Math.abs(b[0] - xx) < b[1] + half && Math.abs(b[2] - yy) < b[3] + h / 2)) return [xx, yy];
+        return null;
+      };
+      let half = width(line1, line2), h = line2 ? lh : fs + 2, at = spot(half, h);
+      if (!at && line2) { line2 = ''; h = fs + 2; half = width(line1, ''); at = spot(half, h); }
+      if (!at && k.r >= 22) {  // a big circle with no room around it: name inside, above the count
+        ctx.font = `700 ${fs2}px ${FONT}`; ctx.lineWidth = 3; ctx.strokeStyle = sel ? RED : 'rgba(255,255,255,.85)';
+        ctx.fillStyle = sel ? '#ffffff' : INK; const ny = k.y - Math.min(15, k.r * .55) / 2 - fs2 / 2 - 1;
+        ctx.strokeText(z.name, k.x, ny); ctx.fillText(z.name, k.x, ny); continue;
+      }
+      if (!at) { if (!sel) continue; at = [k.x, k.y + k.r + 3 + h / 2]; }
+      const [x, y] = at;
+      placed.push([x, half, y, h / 2]);
+      const dim = state.zone != null && !sel;
+      ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineJoin = 'round';
+      ctx.font = `${sel ? 800 : 700} ${fs}px ${FONT}`;
+      ctx.fillStyle = sel ? RED : dim || !k.n ? '#8a8a8a' : INK;
+      const ty = line2 ? y - fs2 / 2 - 1 : y;
+      ctx.strokeText(line1, x, ty); ctx.fillText(line1, x, ty);
+      if (line2) {
+        ctx.font = `400 ${fs2}px ${FONT}`;
+        ctx.fillStyle = sel ? RED : dim ? '#9a9a9a' : GREY;
+        const y2 = ty + fs / 2 + fs2 / 2 + 2;
+        ctx.strokeText(line2, x, y2); ctx.fillText(line2, x, y2);
+      }
+    }
+  }
+}
+function pick(c, e) {
+  // the zone territory under the cursor; off the coast, the nearest circle within reach
+  const m = maps[c], rect = m.canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
+  const cx = Math.floor(x / m.w * m.t.w), cy = Math.floor(y / m.h * m.t.h);
+  if (cx >= 0 && cy >= 0 && cx < m.t.w && cy < m.t.h) { const v = m.grid[cy * m.t.w + cx]; if (v > 0) return m.zoneAt[v - 1]; }
+  let best = null, bd = 20 * 20;
+  for (const id in m.anchors) {
+    const [ax, ay] = m.anchors[id], d = (ax / m.t.w * m.w - x) ** 2 + (ay / m.t.h * m.h - y) ** 2;
+    if (d < bd) { bd = d; best = id; }
+  }
+  return best;
+}
+function hover(c, e) {
+  const z = pick(c, e), m = maps[c], tip = $('tip');
+  if (z !== m.hover) { m.hover = z; drawMaps(filtered(false)); }
+  if (!z) { tip.style.display = 'none'; return; }
+  const n = filtered(false).filter(q => q.zone === z).length;
+  tip.textContent = `${ZONES[z].name} — ${n} quest${n === 1 ? '' : 's'}` + (zoneTip(ZONES[z]) ? ` · ${zoneTip(ZONES[z])}` : '');
+  tip.style.display = 'block'; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 12) + 'px';
+}
+function setZone(z) { state.zone = z; update(); }
+
+function renderChips(list) {
+  const counts = {};
+  list.forEach(q => counts[q.zone] = (counts[q.zone] || 0) + 1);
+  const ids = Object.keys(ZONES).filter(id => ZONES[id].c == null)
+    .sort((a, b) => (counts[b] || 0) - (counts[a] || 0) || ZONES[a].name.localeCompare(ZONES[b].name));
+  $('otherChips').innerHTML = ids.map(id => `<button type="button" class="chip${id === state.zone ? ' on' : ''}${counts[id] ? '' : ' zero'}" data-z="${id}" title="${esc(zoneTip(ZONES[id]))}">${esc(ZONES[id].name)}${ZONES[id].fish ? `<small>Fish ${ZONES[id].fish[0]}</small>` : ''}<b>${counts[id] || 0}</b></button>`).join('');
+  $('otherChips').onclick = e => { const c = e.target.closest('.chip'); if (c) setZone(state.zone === c.dataset.z ? null : c.dataset.z); };
+}
+
+/* ---------- 03 zone panel ---------- */
+function renderZone(list) {
+  const counts = {};
+  list.forEach(q => counts[q.zone] = (counts[q.zone] || 0) + 1);
+  const lvl = state.level == null ? 'all levels' : `Lv ${range()[0]}–${range()[1]}`;
+  if (state.zone != null) {
+    const z = ZONES[state.zone];
+    $('zonePanel').innerHTML = `<h3>${esc(z.name)}</h3><dl>
+      <dt>Zone levels</dt><dd>${z.lv ? `${z.lv[0]}–${z.lv[1]}` : '—'}</dd>
+      <dt>Fishing from</dt><dd>${z.fish ? z.fish[0] : '—'}</dd>
+      <dt>Nothing escapes</dt><dd>${z.fish ? z.fish[1] : '—'}</dd>
+      <dt>Quests, ${lvl}</dt><dd>${counts[state.zone] || 0}</dd></dl>
+      <p>The quest list below shows only this zone.</p>
+      <button type="button" class="btn" data-z="">Clear zone</button>`;
+    return;
+  }
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  $('zonePanel').innerHTML = `<h3>No zone selected</h3><p>Click a zone on the map, or pick one of the busiest for ${lvl}:</p>
+    <ul class="toplist">${top.map(([id, n]) => `<li><button type="button" data-z="${id}"><span>${esc(ZONES[id].name)}</span><b>${n}</b></button></li>`).join('')}</ul>`;
+}
+
+/* ---------- 04 table ---------- */
+const COLS = [
+  ['id', 'ID', 'num'], ['name', 'Quest'], ['level', 'Level', 'num'], ['req', 'Min level', 'num'],
+  ['fac', 'Faction'], ['zone', 'Starts in'], ['starter', 'Started by'],
+];
+function buildTableHead() {
+  $('thead').innerHTML = COLS.map(([k, label, cls]) => `<th scope="col" data-k="${k}" class="c-${k} ${cls || ''}">${label}</th>`).join('');
+  $('thead').onclick = e => { const th = e.target.closest('th'); if (!th) return;
+    const k = th.dataset.k; state.dir = state.sort === k ? -state.dir : 1; state.sort = k; renderTable(); };
+  $('tbody').onclick = e => { const z = e.target.closest('.zlink'); if (z) { setZone(z.dataset.z); $('l2').scrollIntoView({ behavior: 'smooth' }); } };
+}
+const FAC = { A: 'Alliance', H: 'Horde', B: 'Both' };
+// "Lv 10–24 · Fish 1": creature level range and minimum fishing skill, when known
+const zoneInfo = z => [z.lv ? `Lv ${z.lv[0]}–${z.lv[1]}` : '', z.fish ? `Fish ${z.fish[0]}` : ''].filter(Boolean).join(' · ');
+const zoneTip = z => [z.lv ? `levels ${z.lv[0]}–${z.lv[1]}` : '', z.fish ? `fishing ${z.fish[0]}+ (nothing escapes at ${z.fish[1]})` : ''].filter(Boolean).join(' · ');
+function renderTable() {
+  let list = filtered(true);
+  if (state.search) list = list.filter(q => q.name.toLowerCase().includes(state.search) || String(q.id) === state.search);
+  const k = state.sort, d = state.dir;
+  const key = q => k === 'zone' ? ZONES[q.zone].name : q[k];
+  list.sort((a, b) => { const x = key(a), y = key(b);
+    return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * d || a.level - b.level || a.name.localeCompare(b.name); });
+  [...$('thead').children].forEach(th => { const on = th.dataset.k === k; th.classList.toggle('sorted', on);
+    th.setAttribute('aria-sort', on ? (d > 0 ? 'ascending' : 'descending') : 'none');
+    th.textContent = COLS.find(c => c[0] === th.dataset.k)[1] + (on ? (d > 0 ? ' ↑' : ' ↓') : ''); });
+  $('count').textContent = `${list.length.toLocaleString()} quests`;
+  const pills = [];
+  if (state.zone != null) pills.push(`<span class="pill">${esc(ZONES[state.zone].name)} <button type="button" data-x="zone" aria-label="Clear zone">✕</button></span>`);
+  if (state.level != null) pills.push(`<span class="pill">Levels ${range()[0]}–${range()[1]} <button type="button" data-x="level" aria-label="Show all levels">✕</button></span>`);
+  $('pills').innerHTML = pills.join(' ');
+  $('pills').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.dataset.x === 'zone' ? setZone(null) : setLevel(null); };
+  $('tbody').innerHTML = list.map(q => `<tr>
+    <td class="num">${q.id}</td>
+    <td class="name"><a href="${WOWHEAD(q.id, q.name)}" target="_blank" rel="noopener">${esc(q.name)}</a>${q.rep ? '<span class="tag">repeatable</span>' : ''}</td>
+    <td class="num">${q.level}</td><td class="num">${q.req || ''}</td>
+    <td><span class="fac ${q.fac}"></span>${FAC[q.fac]}</td>
+    <td><button type="button" class="zlink" data-z="${q.zone}">${esc(ZONES[q.zone].name)}</button></td>
+    <td>${q.starter === 'npc' ? 'NPC' : q.starter === 'object' ? 'Object' : q.starter === 'item' ? 'Item' : '—'}</td>
+  </tr>`).join('') || '<tr><td colspan="7" class="empty">No quests match these filters.</td></tr>';
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+</script>
+</body>
+</html>
