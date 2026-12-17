@@ -96,14 +96,17 @@
   .search input { min-height: 40px; width: 260px; border: 0; border-bottom: 2px solid var(--ink); padding: 0 4px; font: 15px var(--font); color: var(--ink); background: none; }
   .search input:focus { outline: none; border-bottom-color: var(--red); }
   .tablebox { overflow: auto; max-height: 75vh; }
-  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; }
+  /* fixed layout: column widths come from the header, so 4k rows don't each get measured */
+  table { width: 100%; min-width: 820px; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 15px; }
+  th.c-id { width: 64px; } th.c-level { width: 64px; } th.c-req { width: 84px; } th.c-fac { width: 104px; }
+  th.c-zone { width: 190px; } th.c-starter { width: 96px; }
   th { position: sticky; top: 0; background: var(--paper); text-align: left; padding: 10px 8px; font-weight: 500; font-size: 12px;
     color: var(--grey); border-bottom: 2px solid var(--ink); cursor: pointer; user-select: none; white-space: nowrap; }
   th:hover, th.sorted { color: var(--ink); }
   th.sorted { font-weight: 700; }
-  td { padding: 11px 8px; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+  td { padding: 11px 8px; border-bottom: 1px solid var(--hair); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  td.name { white-space: normal; min-width: 240px; }
+  td.name { white-space: normal; }
   td.name a { text-decoration: none; font-weight: 500; }
   td.name a:hover { text-decoration: underline; }
   tr:hover td { background: #f6f6f4; }
@@ -113,7 +116,6 @@
   .zlink { background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--hair);
     text-underline-offset: 3px; font-size: 15px; }
   .zlink:hover { color: var(--red); text-decoration-color: var(--red); }
-  .more { padding: 14px 0; text-align: center; }
   .empty { padding: 20px 8px; color: var(--grey); }
 
   /* sources */
@@ -197,7 +199,6 @@
         <tbody id="tbody"></tbody>
       </table>
     </div>
-    <div class="more" id="more"></div>
   </section>
 
   <footer class="full" id="foot"></footer>
@@ -209,14 +210,13 @@
 const WOWHEAD = (id, name) => `https://www.wowhead.com/forever/quest=${id}/` +
   name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const DATA_URL = 'quests.json';
-const PAGE = 400; // table rows rendered per "show more"
 const SPAN = 3;   // the dial picks a centre level and shows quests from centre-3 to centre+3
 const MAXLVL = 60; // dial spans 1–60; the few higher-level quests (holiday, AQ rewards) appear under "All levels"
 const RED = '#e3000f', INK = '#111111', GREY = '#5f5f5f';
 const FONT = getComputedStyle(document.documentElement).getPropertyValue('--font');
 
 const $ = id => document.getElementById(id);
-const state = { level: null, faction: '', zone: null, search: '', sort: 'level', dir: 1, shown: PAGE };
+const state = { level: null, faction: '', zone: null, search: '', sort: 'level', dir: 1 };
 let Q = [], ZONES = {}, maps = {};
 
 fetch(DATA_URL).then(r => r.json()).then(init).catch(e => { $('built').textContent = 'Could not load ' + DATA_URL + ': ' + e; });
@@ -236,7 +236,8 @@ function init(d) {
   $('allBtn').onclick = () => setLevel(null);
   $('facSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return;
     state.faction = b.dataset.f; [...$('facSeg').children].forEach(x => x.classList.toggle('on', x === b)); update(); };
-  $('search').oninput = e => { state.search = e.target.value.trim().toLowerCase(); state.shown = PAGE; renderTable(); };
+  let typing;
+  $('search').oninput = e => { clearTimeout(typing); typing = setTimeout(() => { state.search = e.target.value.trim().toLowerCase(); renderTable(); }, 120); };
   $('zonePanel').onclick = e => { const b = e.target.closest('button[data-z]'); if (b) setZone(b.dataset.z || null); };
   window.addEventListener('resize', () => drawMaps(filtered(false)));
   update();
@@ -250,7 +251,6 @@ function filtered(withZone = true) {
 }
 const range = () => [Math.max(1, state.level - SPAN), Math.min(MAXLVL, state.level + SPAN)];
 function update() {
-  state.shown = PAGE;
   const noZone = filtered(false);
   drawMaps(noZone); renderChips(noZone); renderDialBars(); renderFigures(noZone); renderZone(noZone); renderTable();
 }
@@ -548,10 +548,9 @@ const COLS = [
   ['fac', 'Faction'], ['zone', 'Starts in'], ['starter', 'Started by'],
 ];
 function buildTableHead() {
-  $('thead').innerHTML = COLS.map(([k, label, cls]) => `<th scope="col" data-k="${k}" class="${cls || ''}">${label}</th>`).join('');
+  $('thead').innerHTML = COLS.map(([k, label, cls]) => `<th scope="col" data-k="${k}" class="c-${k} ${cls || ''}">${label}</th>`).join('');
   $('thead').onclick = e => { const th = e.target.closest('th'); if (!th) return;
     const k = th.dataset.k; state.dir = state.sort === k ? -state.dir : 1; state.sort = k; renderTable(); };
-  $('more').onclick = e => { if (e.target.closest('button')) { state.shown += PAGE; renderTable(); } };
   $('tbody').onclick = e => { const z = e.target.closest('.zlink'); if (z) { setZone(z.dataset.z); $('l2').scrollIntoView({ behavior: 'smooth' }); } };
 }
 const FAC = { A: 'Alliance', H: 'Horde', B: 'Both' };
@@ -574,7 +573,7 @@ function renderTable() {
   if (state.level != null) pills.push(`<span class="pill">Levels ${range()[0]}–${range()[1]} <button type="button" data-x="level" aria-label="Show all levels">✕</button></span>`);
   $('pills').innerHTML = pills.join(' ');
   $('pills').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.dataset.x === 'zone' ? setZone(null) : setLevel(null); };
-  $('tbody').innerHTML = list.slice(0, state.shown).map(q => `<tr>
+  $('tbody').innerHTML = list.map(q => `<tr>
     <td class="num">${q.id}</td>
     <td class="name"><a href="${WOWHEAD(q.id, q.name)}" target="_blank" rel="noopener">${esc(q.name)}</a>${q.rep ? '<span class="tag">repeatable</span>' : ''}</td>
     <td class="num">${q.level}</td><td class="num">${q.req || ''}</td>
@@ -582,8 +581,6 @@ function renderTable() {
     <td><button type="button" class="zlink" data-z="${q.zone}">${esc(ZONES[q.zone].name)}</button></td>
     <td>${q.starter === 'npc' ? 'NPC' : q.starter === 'object' ? 'Object' : q.starter === 'item' ? 'Item' : '—'}</td>
   </tr>`).join('') || '<tr><td colspan="7" class="empty">No quests match these filters.</td></tr>';
-  const rest = list.length - state.shown;
-  $('more').innerHTML = rest > 0 ? `<button type="button" class="btn">Show ${Math.min(PAGE, rest)} more (${rest.toLocaleString()} left)</button>` : '';
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 </script>
