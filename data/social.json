@@ -15,5 +15,12 @@
       "url": "https://www.linkedin.com/in/hamiltonlima",
       "image": "images/icons/linkedin.svg"
     }
+  ],
+  "projects": [
+    {
+      "name": "WoW Forever quest map",
+      "url": "/wow-forever-quests/",
+      "image": "images/icons/map.svg"
+    }
   ]
 }

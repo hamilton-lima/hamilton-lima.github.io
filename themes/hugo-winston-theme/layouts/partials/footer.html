@@ -8,6 +8,12 @@
         </a>
       </span>
     {{ end }}
+    {{ range .Site.Data.social.projects }}
+      <a class="footer-project" href="{{ .url | relURL }}">
+        <img src="{{ .image | relURL }}" width="20" height="20" alt=""/>
+        <span>{{ .name }}</span>
+      </a>
+    {{ end }}
   </div>
   {{ end }}
 </div>
