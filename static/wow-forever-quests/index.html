@@ -19,6 +19,10 @@
   .full { grid-column: 1 / -1; }
 
   /* masthead */
+  .home { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 8px; border: 2px solid var(--ink);
+    color: var(--ink); text-decoration: none; font-weight: 700; font-size: 14px; justify-self: start; margin-bottom: -26px; }
+  .home img { width: 28px; height: 28px; display: block; object-fit: cover; }
+  .home:hover { border-color: var(--red); }
   .meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--grey);
     border-bottom: 1px solid var(--ink); padding-bottom: 10px; }
   .meta b { color: var(--ink); }
@@ -138,6 +142,7 @@
 </head>
 <body>
 <div class="wrap">
+  <a class="home full" href="https://hamiltonlima.com/"><img src="https://hamiltonlima.com/hamilton-2026.jpg" alt="" width="28" height="28"><span>Back to hamiltonlima.com</span></a>
   <div class="meta full"><b>WoW Forever — Quest Field Guide</b><span id="built">Loading quest data…</span></div>
 
   <div class="headline"><h1>Quests, by place and by level.</h1></div>
