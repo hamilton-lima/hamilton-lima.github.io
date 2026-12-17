@@ -2,7 +2,7 @@
 title: "Building a WoW Forever Quest Map in Two Hours"
 date: 2026-12-17
 draft: false
-tags: ["ai", "claude", "games", "world-of-warcraft"]
+tags: ["ai", "claude", "games", "world-of-warcraft", "monologue"]
 description: "I couldn't find what quest to do next in World of Warcraft: Forever, so I built a quest map with Claude in about two hours. A short monologue about the process."
 ---
 
