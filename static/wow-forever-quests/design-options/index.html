@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoW Forever quest map: the design options</title>
+<meta name="description" content="The 13 map styles and 10 page designs Claude made for the WoW Forever quest map, before one was picked.">
+<link rel="icon" href="/favicon.png">
+<style>
+  :root { --ink: #111; --grey: #5f5f5f; --red: #e3000f; --hair: #d8d8d8; --paper: #fff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
+  .top { display: flex; gap: 10px; flex-wrap: wrap; }
+  .home { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 8px; border: 2px solid var(--ink);
+    color: var(--ink); text-decoration: none; font-weight: 700; font-size: 14px; }
+  .home.plain { padding: 0 16px; }
+  .home img { width: 28px; height: 28px; display: block; object-fit: cover; }
+  .home:hover { border-color: var(--red); color: var(--red); }
+  .meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 18px; font-size: 13px; color: var(--grey);
+    border-bottom: 1px solid var(--ink); padding-bottom: 10px; }
+  .meta b { color: var(--ink); }
+  h1 { margin: 36px 0 12px; font-size: clamp(40px, 6vw, 72px); line-height: .95; font-weight: 800; letter-spacing: -.03em; max-width: 14ch; }
+  .lede { max-width: 62ch; font-size: 17px; color: var(--grey); margin: 0 0 8px; }
+  h2 { margin: 56px 0 6px; font-size: 13px; font-weight: 700; color: var(--red); }
+  h2 + p { margin: 0 0 20px; color: var(--grey); border-top: 1px solid var(--ink); padding-top: 10px; }
+  .grid { display: grid; gap: 28px 24px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .grid.sites { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); align-items: start; }
+  .card { margin: 0; }
+  .card a { display: block; border: 1px solid var(--hair); }
+  .card a:hover { border-color: var(--red); }
+  .card.is-chosen a { border: 2px solid var(--red); }
+  .card img { display: block; width: 100%; height: auto; }
+  .grid.sites .card a { aspect-ratio: 4 / 5; overflow: hidden; }
+  .grid.sites .card img { object-fit: cover; object-position: top; height: 100%; }
+  figcaption { padding-top: 10px; font-size: 14px; }
+  figcaption b { display: block; font-size: 15px; }
+  figcaption .k { color: var(--red); margin-right: 4px; }
+  figcaption > span:last-child { color: var(--grey); }
+  .chosen { display: inline-block; margin: 4px 6px 4px 0; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 6px; text-transform: uppercase; letter-spacing: .04em; }
+  footer { margin-top: 64px; border-top: 1px solid var(--ink); padding-top: 12px; font-size: 13px; color: var(--grey); }
+  footer a { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="home" href="https://hamiltonlima.com/"><img src="https://hamiltonlima.com/hamilton-2026.jpg" alt="" width="28" height="28"><span>Back to hamiltonlima.com</span></a>
+    <a class="home plain" href="/wow-forever-quests/">Open the quest map</a>
+  </div>
+  <div class="meta"><b>WoW Forever — Quest Field Guide</b><span>Design options, 17 Dec 2026</span></div>
+  <h1>The options before the pick.</h1>
+  <p class="lede">The first version of the quest map looked generic, so I asked Claude for many different map styles and page designs to choose from. These are the 13 map styles and 10 page designs it came back with, saved as screenshots. The final page is the Swiss Field Guide (B), with proportional circles instead of its spike map. Click any image to see it full size.</p>
+
+  <h2>01 — Map styles</h2>
+  <p>13 ways to draw the same data, each inspired by a map visualization framework. All show every quest, with zone level ranges and minimum fishing skill.</p>
+  <div class="grid">
+<figure class="card">
+  <a href="img/map-leaflet.jpg"><img src="img/map-leaflet-thumb.jpg" alt="Classic web map design" loading="lazy"></a>
+  <figcaption><b><span class="k">1</span> Classic web map</b><span>Inspired by Leaflet + OpenStreetMap tiles. Pale land, blue sea, dashed zone borders and green/yellow/orange cluster markers with counts.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/map-mapbox-heat.jpg"><img src="img/map-mapbox-heat-thumb.jpg" alt="Dark heatmap design" loading="lazy"></a>
+  <figcaption><b><span class="k">2</span> Dark heatmap</b><span>Inspired by Mapbox GL dark style + heatmap layer. Charcoal base map with a blue-to-red density heat layer over quest starts.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/map-deck-hex.jpg"><img src="img/map-deck-hex-thumb.jpg" alt="Hexagon bins design" loading="lazy"></a>
+  <figcaption><b><span class="k">3</span> Hexagon bins</b><span>Inspired by deck.gl HexagonLayer. Navy base, extruded-looking hexagon bins coloured teal to crimson by count.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/map-kepler-points.jpg"><img src="img/map-kepler-points-thumb.jpg" alt="Glowing points design" loading="lazy"></a>
+  <figcaption><b><span class="k">4</span> Glowing points</b><span>Inspired by kepler.gl point layer. Every quest start is a glowing dot coloured by quest level, plum to gold.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/map-d3-choropleth.jpg"><img src="img/map-d3-choropleth-thumb.jpg" alt="Choropleth design" loading="lazy"></a>
+  <figcaption><b><span class="k">5</span> Choropleth</b><span>Inspired by D3 choropleth with schemeBlues. White page, zones filled in nine blues on a log scale, with a legend.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/map-plot-dots.jpg"><img src="img/map-plot-dots-thumb.jpg" alt="Dot density design" loading="lazy"></a>
+  <figcaption><b><span class="k">6</span> Dot density</b><span>Inspired by Observable Plot / Tufte minimalism. Light grey land, thin lines, one tiny black dot per quest start, italic serif labels.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/map-echarts-bubble.jpg"><img src="img/map-echarts-bubble-thumb.jpg" alt="Bubbles design" loading="lazy"></a>
+  <figcaption><b><span class="k">7</span> Bubbles</b><span>Inspired by Apache ECharts geo scatter. Soft grey zones with blue bubbles sized by the square root of quest count.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/map-spikes.jpg"><img src="img/map-spikes-thumb.jpg" alt="Spike map design" loading="lazy"></a>
+  <figcaption><b><span class="k">8</span> Spike map</b><span>Inspired by Datawrapper / data-journalism spike map. Cream land with red translucent spikes whose height grows with count.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/map-contours.jpg"><img src="img/map-contours-thumb.jpg" alt="Contours design" loading="lazy"></a>
+  <figcaption><b><span class="k">9</span> Contours</b><span>Inspired by d3-contour topographic density. Quest density as banded yellow-to-brown contours with isolines over a hatched sea.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/map-parchment.jpg"><img src="img/map-parchment-thumb.jpg" alt="Fantasy atlas design" loading="lazy"></a>
+  <figcaption><b><span class="k">10</span> Fantasy atlas</b><span>Inspired by Hand-drawn fantasy cartography. Aged parchment, inked coastlines, caret mountains and sepia ink-stain heat.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/map-terminal.jpg"><img src="img/map-terminal-thumb.jpg" alt="Phosphor grid design" loading="lazy"></a>
+  <figcaption><b><span class="k">11</span> Phosphor grid</b><span>Inspired by Retro CRT terminal. Coarse green cell grid; cells light up with quest density under scanlines.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/map-tiles.jpg"><img src="img/map-tiles-thumb.jpg" alt="Tile cartogram design" loading="lazy"></a>
+  <figcaption><b><span class="k">12</span> Tile cartogram</b><span>Inspired by NYT-style tile grid map. Each zone is an equal rounded square on a coarse grid, coloured on a viridis ramp.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/map-bauhaus.jpg"><img src="img/map-bauhaus-thumb.jpg" alt="Bauhaus design" loading="lazy"></a>
+  <figcaption><b><span class="k">13</span> Bauhaus</b><span>Inspired by Flat geometric poster. Primary-colour zones with heavy black borders and bold black count circles.</span></figcaption>
+</figure>
+  </div>
+
+  <h2>02 — Page designs</h2>
+  <p>10 complete page designs, deliberately different from each other.</p>
+  <div class="grid sites">
+<figure class="card">
+  <a href="img/site-arcane.jpg"><img src="img/site-arcane-thumb.jpg" alt="Arcane Codex design" loading="lazy"></a>
+  <figcaption><b><span class="k">A</span> Arcane Codex</b><span>Dark fantasy, gold on ink. A refined take on the current page.</span></figcaption>
+</figure>
+<figure class="card is-chosen">
+  <a href="img/site-swiss.jpg"><img src="img/site-swiss-thumb.jpg" alt="Swiss Field Guide design" loading="lazy"></a>
+  <figcaption><b><span class="k">B</span> Swiss Field Guide</b><span class="chosen">Chosen</span><span>White, strict grid, one red. Information first.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/site-broadsheet.jpg"><img src="img/site-broadsheet-thumb.jpg" alt="Broadsheet design" loading="lazy"></a>
+  <figcaption><b><span class="k">C</span> Broadsheet</b><span>Newspaper front page. Serif headlines, ruled columns, the map as a figure.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/site-terminal.jpg"><img src="img/site-terminal-thumb.jpg" alt="Terminal design" loading="lazy"></a>
+  <figcaption><b><span class="k">D</span> Terminal</b><span>Green phosphor CLI. Filters as flags, output as text.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/site-brutal.jpg"><img src="img/site-brutal-thumb.jpg" alt="Brutalist design" loading="lazy"></a>
+  <figcaption><b><span class="k">E</span> Brutalist</b><span>Raw black borders, hard shadows, one yellow. Loud and blunt.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/site-synth.jpg"><img src="img/site-synth-thumb.jpg" alt="Synthwave Night design" loading="lazy"></a>
+  <figcaption><b><span class="k">F</span> Synthwave Night</b><span>Neon on deep violet. Glow, pills, big display type.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/site-dashboard.jpg"><img src="img/site-dashboard-thumb.jpg" alt="Ops Dashboard design" loading="lazy"></a>
+  <figcaption><b><span class="k">G</span> Ops Dashboard</b><span>Product-style app: filter sidebar, KPI tiles, cards.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/site-soft.jpg"><img src="img/site-soft-thumb.jpg" alt="Soft &amp; Friendly design" loading="lazy"></a>
+  <figcaption><b><span class="k">H</span> Soft &amp; Friendly</b><span>Rounded cards, warm pastels, plain words. Welcoming for casual players.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/site-trail.jpg"><img src="img/site-trail-thumb.jpg" alt="Trailhead design" loading="lazy"></a>
+  <figcaption><b><span class="k">I</span> Trailhead</b><span>National-park trail map: forest green, cream, rust, contour lines.</span></figcaption>
+</figure>
+<figure class="card">
+  <a href="img/site-pixel.jpg"><img src="img/site-pixel-thumb.jpg" alt="Pixel Quest design" loading="lazy"></a>
+  <figcaption><b><span class="k">J</span> Pixel Quest</b><span>8-bit game menus: pixel type, chunky frames, tile map.</span></figcaption>
+</figure>
+  </div>
+
+  <footer>Data: <a href="https://github.com/Questie/QuestieDB">Questie</a> and <a href="https://github.com/DigitalPenguin1/ClassicFishingCompanion">Classic Fishing Companion</a>. Read the story on <a href="/posts/building-a-wow-forever-quest-map-in-two-hours/">the blog post</a>.</footer>
+</div>
+</body>
+</html>

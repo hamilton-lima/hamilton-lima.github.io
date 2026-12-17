@@ -43,6 +43,36 @@
   img {
     max-width: 100%;
   }
+  .post-tags {
+    list-style: none;
+    padding: 0;
+    margin: -10px 0 30px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    @include breakpoint('small') {
+      margin-top: -26px;
+    }
+    a {
+      display: inline-block;
+      padding: 4px 12px;
+      border: 1px solid var(--base-offset-color);
+      border-radius: 999px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text-color);
+      text-decoration: none;
+      &::before {
+        content: '#';
+        color: var(--dot-color);
+        margin-right: 2px;
+      }
+      &:hover {
+        border-color: var(--dot-color);
+        color: var(--heading-color);
+      }
+    }
+  }
   // img {
   //   margin-right: -30px;
   //   width: 100vw;

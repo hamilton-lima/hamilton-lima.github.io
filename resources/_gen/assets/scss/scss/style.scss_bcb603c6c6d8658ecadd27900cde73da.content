@@ -288,6 +288,32 @@ ul {
         line-height: 32px; } }
   .intro img {
     max-width: 100%; }
+  .intro .post-tags {
+    list-style: none;
+    padding: 0;
+    margin: -10px 0 30px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px; }
+    @media (min-width: 767px) {
+      .intro .post-tags {
+        margin-top: -26px; } }
+    .intro .post-tags a {
+      display: inline-block;
+      padding: 4px 12px;
+      border: 1px solid var(--base-offset-color);
+      border-radius: 999px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text-color);
+      text-decoration: none; }
+      .intro .post-tags a::before {
+        content: '#';
+        color: var(--dot-color);
+        margin-right: 2px; }
+      .intro .post-tags a:hover {
+        border-color: var(--dot-color);
+        color: var(--heading-color); }
 
 .summary {
   margin-bottom: 50px;
